@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лесная Кофейня ☕🍃</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #0f1a14 0%, #1e2c22 50%, #0a1418 100%);
+      color: #f0e6d2;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .background {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: url("./images/forest-cafe-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      opacity: 0.22;
+      z-index: 1;
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      padding-bottom: 100px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 35px 20px 25px;
+      background: rgba(15, 26, 20, 0.96);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 183, 140, 0.35);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header h1 {
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      background: linear-gradient(90deg, #d4b78c, #f0e6d2, #d4b78c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 30px rgba(0,0,0,0.7);
+    }
+
+    .header p {
+      font-size: 1.18rem;
+      color: #c9a96f;
+    }
+
+    /* Квиз */
+    .quiz {
+      padding: 30px 20px 25px;
+      max-width: 740px;
+      margin: 0 auto;
+    }
+
+    .quiz-question {
+      background: rgba(30, 44, 34, 0.95);
+      padding: 30px 26px;
+      border-radius: 26px;
+      border: 2px solid rgba(212, 183, 140, 0.45);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 25px 70px rgba(0,0,0,0.5);
+      margin-bottom: 18px;
+    }
+
+    .quiz-buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 14px;
+    }
+
+    .quiz-button {
+      padding: 17px 20px;
+      background: linear-gradient(135deg, #5c4033, #8b5a2b);
+      border: 2px solid rgba(212, 183, 140, 0.5);
+      color: #f0e6d2;
+      border-radius: 22px;
+      cursor: pointer;
+      font-size: 1.02rem;
+      font-weight: 600;
+      transition: all 0.35s ease;
+    }
+
+    .quiz-button:hover {
+      transform: translateY(-5px) scale(1.03);
+    }
+
+    .quiz-button.selected {
+      background: linear-gradient(135deg, #d4b78c, #f0e6d2);
+      color: #1a2a1e;
+    }
+
+    .recommend-btn {
+      width: 100%;
+      padding: 16px;
+      margin: 15px 0;
+      background: linear-gradient(135deg, #d4b78c, #f0e6d2);
+      color: #1a2a1e;
+      border: none;
+      border-radius: 22px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Меню */
+    .menu-section {
+      padding: 20px 15px 110px;
+      max-width: 1650px;
+      margin: 0 auto;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 26px;
+      padding: 0 10px;
+    }
+
+    .menu-item {
+      position: relative;
+      cursor: pointer;
+      border-radius: 30px;
+      overflow: hidden;
+      border: 2px solid rgba(212, 183, 140, 0.4);
+      background: #111a14;
+      height: 540px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+      transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .menu-item:hover {
+      transform: translateY(-15px) scale(1.04);
+      box-shadow: 0 35px 90px rgba(0,0,0,0.65);
+      border-color: #d4b78c;
+    }
+
+    .menu-item img {
+      width: 100%;
+      height: 330px;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+    }
+
+    .menu-item:hover img {
+      transform: scale(1.09);
+    }
+
+    .menu-content {
+      flex: 1;
+      padding: 20px 22px 24px;
+      background: linear-gradient(to top, rgba(0,0,0,0.94) 10%, rgba(0,0,0,0.7) 50%, transparent 100%);
+    }
+
+    .price {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #d4b78c;
+      background: rgba(212, 183, 140, 0.2);
+      padding: 9px 20px;
+      border-radius: 25px;
+      border: 1px solid rgba(212, 183, 140, 0.5);
+    }
+
+    .syrups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .syrup-btn {
+      padding: 8px 15px;
+      background: rgba(139, 92, 47, 0.85);
+      border: 1px solid #d4b78c;
+      color: #f0e6d2;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .syrup-btn:hover,
+    .syrup-btn.selected {
+      background: #d4b78c;
+      color: #1a2a1e;
+      transform: scale(1.08);
+    }
+
+    /* Корзина */
+    .cart {
+      position: fixed;
+      right: -100%;
+      top: 0;
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      background: rgba(15, 26, 20, 0.98);
+      backdrop-filter: blur(25px);
+      transition: right 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      z-index: 300;
+      padding: 25px;
+      overflow-y: auto;
+    }
+
+    .cart.open { right: 0; }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid rgba(212, 183, 140, 0.4);
+    }
+
+    .cart-close {
+      background: none;
+      border: none;
+      font-size: 2.4rem;
+      color: #d4b78c;
+      cursor: pointer;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      background: rgba(45, 59, 47, 0.75);
+      border-radius: 22px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(212, 183, 140, 0.3);
+      position: relative;
+    }
+
+    .cart-item img {
+      width: 85px;
+      height: 85px;
+      object-fit: cover;
+      border-radius: 16px;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .quantity-btn {
+      width: 38px;
+      height: 38px;
+      background: rgba(212, 183, 140, 0.3);
+      border: 2px solid #d4b78c;
+      color: #f0e6d2;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quantity-btn:hover {
+      background: #d4b78c;
+      color: #1a2a1e;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #c62828;
+      color: white;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .cart-total {
+      text-align: center;
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(139, 92, 47, 0.3), rgba(212, 183, 140, 0.25));
+      border-radius: 22px;
+      margin: 25px 0;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #d4b78c;
+    }
+
+    .order-form input {
+      width: 100%;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      background: rgba(45, 59, 47, 0.85);
+      border: 2px solid rgba(212, 183, 140, 0.6);
+      color: #f0e6d2;
+      border-radius: 22px;
+      font-size: 1.05rem;
+      transition: all 0.3s;
+    }
+
+    .order-form input:focus {
+      border-color: #d4b78c;
+      background: rgba(45, 59, 47, 0.95);
+      box-shadow: 0 0 0 3px rgba(212, 183, 140, 0.2);
+    }
+
+    .order-btn {
+      width: 100%;
+      padding: 18px;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #d4b78c, #f0e6d2);
+      color: #1a2a1e;
+      border: none;
+      border-radius: 22px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cart-toggle {
+      position: fixed;
+      right: 20px;
+      bottom: 105px;
+      width: 78px;
+      height: 78px;
+      background: linear-gradient(135deg, #8b5a2b, #d4b78c);
+      border: 4px solid #f0e6d2;
+      border-radius: 50%;
+      color: #1a2a1e;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 250;
+      box-shadow: 0 10px 40px rgba(212, 183, 140, 0.7);
+      transition: all 0.3s ease;
+    }
+
+    .cart-toggle:hover {
+      transform: scale(1.15) rotate(15deg);
+    }
+
+    .cart-toggle span {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      background: #c62828;
+      color: white;
+      font-size: 0.9rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .profile-modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.85);
+      z-index: 400;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .profile-content {
+      background: rgba(26, 42, 30, 0.98);
+      border: 2px solid #d4b78c;
+      border-radius: 28px;
+      width: 90%;
+      max-width: 440px;
+      padding: 30px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 26, 20, 0.97);
+      display: flex;
+      padding: 12px 15px;
+      border-top: 2px solid rgba(212, 183, 140, 0.45);
+      backdrop-filter: blur(30px);
+      z-index: 200;
+      gap: 8px;
+    }
+
+    .nav-item {
+      flex: 1;
+      text-align: center;
+      color: #d4b78c;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 8px;
+      cursor: pointer;
+      border-radius: 20px;
+      transition: all 0.3s;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, #d4b78c, #f0e6d2);
+      color: #1a2a1e;
+    }
+  </style>
+</head>
+<body>
+  <div class="background"></div>
+  
+  <div class="app">
+    <header class="header">
+      <h1>Лесная Кофейня ☕🍃</h1>
+      <p id="welcome-text">Тёплый кофе и лесная магия в каждом глотке</p>
+    </header>
+
+    <!-- Квиз -->
+    <section class="quiz">
+      <div class="quiz-question" id="quizStep1">
+        <p>Какое у тебя сейчас настроение?</p>
+        <div class="quiz-buttons">
+          <button class="quiz-button" data-mood="energize">Хочу взбодриться</button>
+          <button class="quiz-button" data-mood="chill">Хочу расслабиться</button>
+          <button class="quiz-button" data-mood="sweet">Хочу что-то сладкое</button>
+          <button class="quiz-button" data-mood="light">Что-то лёгкое</button>
+        </div>
+      </div>
+
+      <button class="recommend-btn" id="usualBtn" style="display:none;">Мне как обычно 🍃</button>
+
+      <div class="quiz-question" id="quizStep2" style="display:none;">
+        <p id="quizStep2Text">Уточни, пожалуйста:</p>
+        <div class="quiz-buttons" id="quizStep2Buttons"></div>
+      </div>
+
+      <div id="quizResult" class="quiz-result">
+        <div id="quizResultText"></div>
+      </div>
+    </section>
+
+    <!-- Меню -->
+    <div class="menu-section">
+      <div class="menu-grid" id="menu"></div>
+    </div>
+  </div>
+
+  <!-- Корзина -->
+  <div class="cart" id="cart">
+    <div class="cart-header">
+      <h2>🛒 Корзина (<span id="cartTotalItems">0</span>)</h2>
+      <button class="cart-close" id="cartClose">×</button>
+    </div>
+    
+    <div id="cartItems"></div>
+    
+    <div class="cart-total">
+      Итого: <span id="cartTotalPrice">0</span> ₽
+    </div>
+    
+    <form id="orderForm" class="order-form">
+      <input type="text" id="customerName" placeholder="Ваше имя" required>
+      <input type="tel" id="customerPhone" placeholder="8 (___) ___-__-__" maxlength="16" required>
+      <button type="submit" class="order-btn">Оформить заказ на самовывоз</button>
+    </form>
+  </div>
+
+  <!-- Кнопка корзины -->
+  <button class="cart-toggle" id="cartToggle">
+    🛒 <span id="cartCount">0</span>
+  </button>
+
+  <!-- Профиль -->
+  <div class="profile-modal" id="profileModal">
+    <div class="profile-content">
+      <h2 id="profileTitle">Мой профиль</h2>
+      
+      <div id="authSection">
+        <input type="tel" id="phoneInput" placeholder="8 (___) ___-__-__" maxlength="16" style="width:100%; padding:16px; margin:10px 0; border-radius:20px; border:2px solid #d4b78c; background:rgba(45,59,47,0.9); color:#f0e6d2;">
+        <button id="loginBtn" class="recommend-btn">Войти по номеру</button>
+      </div>
+
+      <div id="profileSection" style="display:none;">
+        <p><strong>Имя:</strong> <span id="userName"></span></p>
+        <p><strong>Телефон:</strong> <span id="userPhone"></span></p>
+
+        <h3 style="margin:25px 0 12px 0;">Ваша любимая позиция</h3>
+        <div id="favoritePosition" style="background:rgba(45,59,47,0.6); padding:16px; border-radius:20px; margin-bottom:20px; font-size:1.1rem; color:#d4b78c;">
+          Пока нет данных
+        </div>
+
+        <h3 style="margin:20px 0 12px 0;">История заказов</h3>
+        <div id="orderHistory" style="max-height:320px; overflow-y:auto;"></div>
+
+        <button id="logoutBtn" class="recommend-btn" style="background:#8b5a2b; margin-top:25px;">Выйти из аккаунта</button>
+      </div>
+
+      <button id="closeProfileBtn" class="recommend-btn" style="background:#555; margin-top:15px;">Закрыть</button>
+    </div>
+  </div>
+
+  <!-- Нижняя навигация -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-section="all">🍽️ Меню</div>
+    <div class="nav-item" data-section="coffee">☕ Кофе</div>
+    <div class="nav-item" data-section="dessert">🍰 Десерты</div>
+    <div class="nav-item" data-section="pastries">🥐 Выпечка</div>
+    <div class="nav-item" id="profileNav">👤 Профиль</div>
+  </nav>
+
+  <script>
+    // ==================== ДАННЫЕ ====================
+    const menuItems = [
+      { name: "Эспрессо",       type: "coffee",   img: "./images/Эспрессо.jpg",       desc: "Классический итальянский эспрессо",          nutrition: "К: 30мл Б: 0г Ж: 0г У: 0г",   price: 180, syrups: false },
+      { name: "Американо",      type: "coffee",   img: "./images/Американо.jpg",      desc: "Эспрессо с горячей водой",                   nutrition: "К: 150мл Б: 0г Ж: 0г У: 0г",   price: 160, syrups: false },
+      { name: "Капучино",       type: "coffee",   img: "./images/Капучино.jpg",       desc: "Эспрессо с молочной пеной",                 nutrition: "К: 250мл Б: 8г Ж: 10г У: 12г", price: 260, syrups: true },
+      { name: "Латте",          type: "coffee",   img: "./images/Латте.jpg",          desc: "Эспрессо с тёплым молоком",                 nutrition: "К: 300мл Б: 10г Ж: 12г У: 15г", price: 290, syrups: true },
+      { name: "Флэт Уайт",      type: "coffee",   img: "./images/Флэт Уайт.jpg",      desc: "Двойной эспрессо с бархатным молоком",      nutrition: "К: 200мл Б: 9г Ж: 11г У: 13г", price: 280, syrups: true },
+      { name: "Брауни",         type: "dessert",  img: "./images/Брауни.jpg",         desc: "Шоколадный брауни с орехами",               nutrition: "К: 80г Б: 4г Ж: 25г У: 35г",   price: 320, syrups: false },
+      { name: "Донат",          type: "dessert",  img: "./images/Донат.jpg",          desc: "Воздушный пончик с сахарной пудрой",        nutrition: "К: 60г Б: 3г Ж: 18г У: 28г",   price: 260, syrups: false },
+      { name: "Панна Котта",    type: "dessert",  img: "./images/Панна Котта.jpg",    desc: "Итальянский сливочный десерт",              nutrition: "К: 120г Б: 5г Ж: 22г У: 25г",  price: 360, syrups: false },
+      { name: "Тирамису",       type: "dessert",  img: "./images/Тирамису.jpg",       desc: "Классический кофейный десерт Италии",       nutrition: "К: 100г Б: 6г Ж: 20г У: 30г", price: 390, syrups: false },
+      { name: "Чизкейк",        type: "dessert",  img: "./images/Чизкейк.jpg",        desc: "Нежный сырный чизкейк",                     nutrition: "К: 120г Б: 12г Ж: 25г У: 28г", price: 420, syrups: false },
+      { name: "Круассан",       type: "pastries", img: "./images/Круассан.jpg",       desc: "Слоёный французский круассан",              nutrition: "К: 50г Б: 6г Ж: 22г У: 35г",   price: 240, syrups: false },
+      { name: "Круассан шоколад", type: "pastries", img: "./images/Круассан шоколад.jpg", desc: "Слоёный с шоколадной начинкой",            nutrition: "К: 60г Б: 7г Ж: 25г У: 38г",   price: 290, syrups: false },
+      { name: "Маффин",         type: "pastries", img: "./images/Маффин.jpg",         desc: "Шоколадный маффин с кусочками",             nutrition: "К: 70г Б: 5г Ж: 18г У: 32г",   price: 270, syrups: false },
+      { name: "Чекер",          type: "pastries", img: "./images/Чекер.jpg",          desc: "Хрустящий вафельный рожок",                 nutrition: "К: 50г Б: 4г Ж: 15г У: 28г",   price: 220, syrups: false },
+      { name: "Эклеры",         type: "pastries", img: "./images/Эклеры.jpg",         desc: "Заварные трубочки с кремом",                nutrition: "К: 60г Б: 6г Ж: 20г У: 25г",   price: 300, syrups: false }
+    ];
+
+    let cart = [];
+    let currentUser = null;
+    let orderHistory = [];
+    let currentFilter = "all";
+
+    const availableSyrups = [
+      { name: "Ваниль", price: 35 },
+      { name: "Карамель", price: 40 },
+      { name: "Фундук", price: 45 }
+    ];
+
+    const recommendationMap = {
+      energize: { strong: 'Эспрессо', medium: 'Американо', milk: 'Флэт Уайт' },
+      chill:    { warm: 'Латте', creamy: 'Капучино' },
+      sweet:    { cake: 'Чизкейк', tiramisu: 'Тирамису', brownie: 'Брауни' },
+      light:    { pastry: 'Круассан', donut: 'Донат', panna: 'Панна Котта' }
+    };
+
+    // ==================== СВЯЗЬ СО STAFF ====================
+    function isItemAvailable(itemName) {
+      const availability = JSON.parse(localStorage.getItem('menuAvailability') || '{}');
+      const globalPaused = localStorage.getItem('globalPause') === 'true';
+      return !globalPaused && (availability[itemName] !== false);
+    }
+
+    // Отправка заказа в Staff
+    function sendOrderToStaff(total) {
+      let staffOrders = JSON.parse(localStorage.getItem('staffOrders') || '[]');
+
+      const newOrder = {
+        id: Date.now().toString().slice(-6),
+        name: currentUser ? currentUser.name : "Гость",
+        phone: currentUser ? currentUser.phone : "Не указан",
+        items: cart.map(item => {
+          let str = item.name;
+          if (item.syrups && item.syrups.length) {
+            str += " + " + item.syrups.map(s => s.name).join(", ");
+          }
+          str += ` ×${item.quantity}`;
+          return str;
+        }).join(", "),
+        status: "new",
+        total: total,
+        time: new Date().toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'})
+      };
+
+      staffOrders.unshift(newOrder); // добавляем новый заказ сверху
+      localStorage.setItem('staffOrders', JSON.stringify(staffOrders));
+    }
+
+    // ==================== ФОРМАТИРОВАНИЕ ТЕЛЕФОНА ====================
+    function formatPhone(input) {
+      let val = input.value.replace(/\D/g, '');
+      if (val.startsWith('8')) val = '7' + val.slice(1);
+      let formatted = '';
+      if (val.length > 0) formatted += '+' + val.substring(0, 1);
+      if (val.length > 1) formatted += val.substring(1, 2);
+      if (val.length > 2) formatted += ' (' + val.substring(2, 5);
+      if (val.length > 5) formatted += ') ' + val.substring(5, 8);
+      if (val.length > 8) formatted += '-' + val.substring(8, 10);
+      if (val.length > 10) formatted += '-' + val.substring(10, 12);
+      input.value = formatted;
+    }
+
+    // ==================== АВТОРИЗАЦИЯ И ПРОФИЛЬ ====================
+    function loadUserData() {
+      const savedUser = localStorage.getItem('forestCafeUser');
+      if (savedUser) {
+        currentUser = JSON.parse(savedUser);
+        orderHistory = JSON.parse(localStorage.getItem('forestCafeOrders') || '[]');
+        showProfileUI();
+      }
+    }
+
+    function showProfileUI() {
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('profileSection').style.display = 'block';
+      document.getElementById('userName').textContent = currentUser.name || 'Пользователь';
+      document.getElementById('userPhone').textContent = currentUser.phone;
+      document.getElementById('welcome-text').textContent = `С возвращением, ${currentUser.name || 'друг'}!`;
+      document.getElementById('usualBtn').style.display = 'block';
+      renderProfileData();
+    }
+
+    function renderProfileData() {
+      let favorite = "Пока нет данных";
+      if (orderHistory.length > 0) {
+        const freq = {};
+        orderHistory.forEach(o => o.items.forEach(i => freq[i.name] = (freq[i.name] || 0) + i.quantity));
+        favorite = Object.keys(freq).reduce((a, b) => freq[a] > freq[b] ? a : b);
+      }
+      document.getElementById('favoritePosition').innerHTML = `<strong>${favorite}</strong>`;
+
+      const container = document.getElementById('orderHistory');
+      container.innerHTML = orderHistory.length === 0 
+        ? '<p style="color:#a89c7e;">Пока нет заказов</p>' 
+        : orderHistory.slice().reverse().map(order => `
+            <div style="background:rgba(45,59,47,0.6); padding:14px; border-radius:18px; margin-bottom:12px;">
+              <strong>#${order.id}</strong> — ${order.date}<br>
+              ${order.items.map(i => `${i.name} ×${i.quantity}`).join(', ')}<br>
+              <span style="color:#d4b78c;">${order.total} ₽</span>
+            </div>
+          `).join('');
+    }
+
+    function saveOrderToHistory(total) {
+      if (!currentUser) return;
+      const order = {
+        id: Date.now().toString().slice(-6),
+        date: new Date().toLocaleDateString('ru-RU'),
+        items: cart.map(item => ({ name: item.name, quantity: item.quantity })),
+        total: total
+      };
+      orderHistory.push(order);
+      localStorage.setItem('forestCafeOrders', JSON.stringify(orderHistory));
+    }
+
+    // ==================== КВИЗ И РЕКОМЕНДАЦИИ ====================
+    let selectedMood = null;
+
+    const quizStep1 = document.getElementById('quizStep1');
+    const quizStep2 = document.getElementById('quizStep2');
+    const quizStep2Buttons = document.getElementById('quizStep2Buttons');
+    const quizResult = document.getElementById('quizResult');
+    const quizResultText = document.getElementById('quizResultText');
+
+    quizStep1.querySelectorAll('.quiz-button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        quizStep1.querySelectorAll('.quiz-button').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedMood = btn.dataset.mood;
+        showStep2(selectedMood);
+      });
+    });
+
+    function showStep2(mood) {
+      quizStep2Buttons.innerHTML = '';
+      let options = [];
+
+      if (mood === 'energize') options = [{key:'strong', label:'Крепкий, короткий'}, {key:'medium', label:'Мягкий, но бодрый'}, {key:'milk', label:'Кофе с молоком'}];
+      else if (mood === 'chill') options = [{key:'warm', label:'Тёплый и мягкий'}, {key:'creamy', label:'Более насыщенный'}];
+      else if (mood === 'sweet') options = [{key:'cake', label:'Нежный чизкейк'}, {key:'tiramisu', label:'Кофейный десерт'}, {key:'brownie', label:'Шоколадный плотный'}];
+      else if (mood === 'light') options = [{key:'pastry', label:'Слоёная выпечка'}, {key:'donut', label:'Пончик'}, {key:'panna', label:'Лёгкий десерт'}];
+
+      options.forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'quiz-button';
+        b.textContent = opt.label;
+        b.dataset.option = opt.key;
+        b.addEventListener('click', () => handleFinalRecommendation(mood, opt.key));
+        quizStep2Buttons.appendChild(b);
+      });
+
+      quizStep2.style.display = 'block';
+    }
+
+    function handleFinalRecommendation(mood, optionKey) {
+      const productName = recommendationMap[mood]?.[optionKey];
+      if (!productName) return;
+
+      const card = document.querySelector(`.menu-item[data-name="${productName}"]`);
+      if (card) {
+        quizResultText.innerHTML = `Рекомендуем: <strong>${productName}</strong><br>Пролистываем к этой позиции 👇`;
+        quizResult.style.display = 'block';
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.style.outline = '4px solid #d4b78c';
+        setTimeout(() => card.style.outline = 'none', 3000);
+      }
+    }
+
+    document.getElementById('usualBtn').addEventListener('click', () => {
+      if (!currentUser || orderHistory.length === 0) {
+        alert("Сначала сделайте несколько заказов, чтобы мы могли предложить «как обычно»");
+        return;
+      }
+      const freq = {};
+      orderHistory.forEach(o => o.items.forEach(i => freq[i.name] = (freq[i.name]||0) + i.quantity));
+      const mostFrequent = Object.keys(freq).reduce((a,b) => freq[a] > freq[b] ? a : b);
+
+      const card = document.querySelector(`.menu-item[data-name="${mostFrequent}"]`);
+      if (card) {
+        quizResultText.innerHTML = `Ваш любимый заказ: <strong>${mostFrequent}</strong>`;
+        quizResult.style.display = 'block';
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+
+    // ==================== МЕНЮ И КОРЗИНА ====================
+    function renderMenu(filteredItems = menuItems) {
+      const menuGrid = document.getElementById('menu');
+      menuGrid.innerHTML = '';
+
+      filteredItems.forEach(item => {
+        if (!isItemAvailable(item.name)) return;
+
+        const div = document.createElement('div');
+        div.className = `menu-item`;
+        div.dataset.name = item.name;
+        div.dataset.type = item.type;
+
+        let syrupHTML = '';
+        if (item.syrups) {
+          syrupHTML = `<div class="syrups">` +
+            availableSyrups.map(s => 
+              `<span class="syrup-btn" data-syrup="${s.name}" data-price="${s.price}">${s.name} +${s.price}₽</span>`
+            ).join('') + `</div>`;
+        }
+
+        div.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <div class="menu-content">
+            <h3>${item.name}</h3>
+            <p class="description">${item.desc}</p>
+            <div class="nutrition">${item.nutrition}</div>
+            <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:12px; margin-top:10px;">
+              <div class="price" data-base-price="${item.price}">${item.price}₽</div>
+              ${syrupHTML}
+            </div>
+          </div>
+        `;
+
+        if (item.syrups) {
+          div.querySelectorAll('.syrup-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              btn.classList.toggle('selected');
+            });
+          });
+        }
+
+        div.addEventListener('click', (e) => {
+          if (e.target.classList.contains('syrup-btn')) return;
+          addToCart(item, div);
+        });
+
+        menuGrid.appendChild(div);
+      });
+    }
+
+    function addToCart(item, element) {
+      const basePrice = parseInt(element.querySelector('.price').dataset.basePrice);
+      const selectedSyrupBtns = element.querySelectorAll('.syrup-btn.selected');
+      const syrups = Array.from(selectedSyrupBtns).map(btn => ({
+        name: btn.dataset.syrup,
+        price: parseInt(btn.dataset.price)
+      }));
+
+      const totalPrice = basePrice + syrups.reduce((sum, s) => sum + s.price, 0);
+
+      const existing = cart.find(cartItem => 
+        cartItem.name === item.name && JSON.stringify(cartItem.syrups) === JSON.stringify(syrups)
+      );
+
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ ...item, syrups, totalPrice, quantity: 1 });
+      }
+
+      updateCart();
+      showAddFeedback(element);
+    }
+
+    function showAddFeedback(item) {
+      const feedback = document.createElement('div');
+      feedback.textContent = '✓ Добавлено';
+      feedback.style.cssText = `position:absolute;top:15px;right:15px;background:rgba(139,92,47,0.95);color:#f0e6d2;padding:10px 20px;border-radius:25px;font-weight:600;z-index:10;`;
+      item.appendChild(feedback);
+      setTimeout(() => feedback.remove(), 1400);
+    }
+
+    function updateCart() {
+      const cartItemsEl = document.getElementById('cartItems');
+      let totalPrice = 0, totalItems = 0;
+      cartItemsEl.innerHTML = '';
+
+      cart.forEach((item, index) => {
+        const syrupText = item.syrups && item.syrups.length ? ` + ${item.syrups.map(s => s.name).join(', ')}` : '';
+
+        const itemEl = document.createElement('div');
+        itemEl.className = 'cart-item';
+        itemEl.innerHTML = `
+          <img src="${item.img}" alt="${item.name}">
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}${syrupText}</div>
+            <div style="color:#b8a67e; font-size:0.9rem;">${item.nutrition}</div>
+            <div class="quantity-control">
+              <div class="quantity-btn minus" data-index="${index}">-</div>
+              <span style="font-weight:700; min-width:30px; text-align:center;">${item.quantity}</span>
+              <div class="quantity-btn plus" data-index="${index}">+</div>
+            </div>
+          </div>
+          <button class="remove-btn" data-index="${index}">×</button>
+          <div style="position:absolute; bottom:16px; right:16px; font-weight:800; color:#d4b78c;">
+            ${item.totalPrice * item.quantity} ₽
+          </div>
+        `;
+        cartItemsEl.appendChild(itemEl);
+        totalPrice += item.totalPrice * item.quantity;
+        totalItems += item.quantity;
+      });
+
+      document.getElementById('cartCount').textContent = totalItems;
+      document.getElementById('cartTotalItems').textContent = totalItems;
+      document.getElementById('cartTotalPrice').textContent = totalPrice;
+
+      document.querySelectorAll('.quantity-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.dataset.index);
+          if (btn.classList.contains('plus')) cart[index].quantity++;
+          else {
+            if (cart[index].quantity > 1) cart[index].quantity--;
+            else cart.splice(index, 1);
+          }
+          updateCart();
+        });
+      });
+
+      document.querySelectorAll('.remove-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.dataset.index);
+          cart.splice(index, 1);
+          updateCart();
+        });
+      });
+    }
+
+    // ==================== ОФОРМЛЕНИЕ ЗАКАЗА С ОТПРАВКОЙ В STAFF ====================
+    document.getElementById('orderForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (cart.length === 0) return alert('Корзина пуста!');
+
+      const total = parseInt(document.getElementById('cartTotalPrice').textContent);
+
+      // Сохраняем в историю клиента
+      saveOrderToHistory(total);
+
+      // Отправляем заказ в Staff
+      sendOrderToStaff(total);
+
+      alert(`✅ Заказ оформлен!\nНомер: #${Date.now().toString().slice(-6)}\nИтого: ${total} ₽\n\nЗаказ передан персоналу.`);
+
+      cart = [];
+      updateCart();
+      document.getElementById('cart').classList.remove('open');
+    });
+
+    function sendOrderToStaff(total) {
+      let staffOrders = JSON.parse(localStorage.getItem('staffOrders') || '[]');
+
+      const newOrder = {
+        id: Date.now().toString().slice(-6),
+        name: currentUser ? currentUser.name : "Гость",
+        phone: currentUser ? currentUser.phone : "Не указан",
+        items: cart.map(item => {
+          let str = item.name;
+          if (item.syrups && item.syrups.length) {
+            str += " + " + item.syrups.map(s => s.name).join(", ");
+          }
+          str += ` ×${item.quantity}`;
+          return str;
+        }).join(", "),
+        status: "new",
+        total: total
+      };
+
+      staffOrders.unshift(newOrder); // новый заказ сверху
+      localStorage.setItem('staffOrders', JSON.stringify(staffOrders));
+    }
+
+    // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+    loadUserData();
+    renderMenu();
+
+    // Навигация по меню с сохранением фильтра
+    document.querySelectorAll('.nav-item').forEach(item => {
+      if (item.id !== 'profileNav') {
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+
+          currentFilter = item.dataset.section;
+
+          const filtered = currentFilter === 'all' 
+            ? menuItems 
+            : menuItems.filter(i => i.type === currentFilter);
+
+          renderMenu(filtered);
+        });
+      }
+    });
+
+    document.getElementById('cartToggle').addEventListener('click', () => {
+      document.getElementById('cart').classList.toggle('open');
+    });
+
+    document.getElementById('cartClose').addEventListener('click', () => {
+      document.getElementById('cart').classList.remove('open');
+    });
+
+    document.getElementById('profileNav').addEventListener('click', () => {
+      document.getElementById('profileModal').style.display = 'flex';
+    });
+
+    document.getElementById('closeProfileBtn').addEventListener('click', () => {
+      document.getElementById('profileModal').style.display = 'none';
+    });
+
+    document.getElementById('loginBtn').addEventListener('click', () => {
+      let phone = document.getElementById('phoneInput').value.trim();
+      if (!phone) return alert('Введите номер телефона');
+      const name = prompt("Как вас зовут?", "Алексей") || "Гость";
+      currentUser = { phone, name };
+      localStorage.setItem('forestCafeUser', JSON.stringify(currentUser));
+      loadUserData();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      if (confirm('Выйти из аккаунта?')) {
+        localStorage.removeItem('forestCafeUser');
+        localStorage.removeItem('forestCafeOrders');
+        location.reload();
+      }
+    });
+
+    // ==================== СВЯЗЬ СО STAFF ====================
+    setInterval(() => {
+      if (currentFilter === "all") {
+        renderMenu();
+      }
+    }, 2500);
+  </script>
+</body>
+</html>
